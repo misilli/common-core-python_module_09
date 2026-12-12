@@ -20,7 +20,7 @@ class AlienContact(pydantic.BaseModel):
     witness_count: int = pydantic.Field(ge=1, le=100)
     message_received: typing.Optional[str] = pydantic.Field(default=None, max_length=500)
     is_verified: bool = False
-    
+    #model validator ekle
     
 def alien_contact() -> None:
     print("Alien Contact Log Validation")
