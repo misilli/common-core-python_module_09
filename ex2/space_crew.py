@@ -30,8 +30,27 @@ class SpaceMission(pydantic.BaseModel):
     crew: list[CrewMember] = pydantic.Field(min_length=1, max_length=12)
     mission_status: str = "planned"
     budget_millions: float = pydantic.Field(ge=1.0, le=10000.0)
-    #validator yaz
-
+    @pydantic.model_validator(mode="after")
+    def Validate(self) -> "SpaceMission":
+        if not self.mission_id[0] == "M":
+            raise ValueError("Mission ID must start with 'M'")
+        for crew_nember in self.crew:
+            if crew_nember.rank in (Rank.COMMANDER, Rank.CAPTAIN):
+                break
+        else:
+            raise ValueError("Mission must have at least one Commander or Captain")
+        experinced = 0
+        for crew_nember in self.crew:
+            if crew_nember.years_experience >=5:
+                experinced += 1
+        if not experinced >= len(self.crew) /2:
+            raise ValueError(
+                    'Long missions (> 365 days) '
+                    'need 50% experienced crew (5+ years)')
+        for crew_nember in self.crew:
+            if not crew_nember.is_active:
+                raise ValueError('All crew members must be active')
+        return self
 
 def space_crew() -> None:
     print("Space Mission Crew Validation")
