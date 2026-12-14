@@ -3,14 +3,15 @@ import datetime
 import typing
 import enum
 
+
 class Contacttype(str, enum.Enum):
     RADIO = "radio"
     VISUAL = "visual"
     PHYSICAL = "physical"
     TELEPATHIC = "telepathic"
-    
-class AlienContact(pydantic.BaseModel):
 
+
+class AlienContact(pydantic.BaseModel):
     contact_id: str = pydantic.Field(min_length=5, max_length=15)
     timestamp: datetime.datetime
     location: str = pydantic.Field(min_length=3, max_length=100)
@@ -18,10 +19,14 @@ class AlienContact(pydantic.BaseModel):
     signal_strength: float = pydantic.Field(ge=0.0, le=10.0)
     duration_minutes: int = pydantic.Field(ge=1, le=1440)
     witness_count: int = pydantic.Field(ge=1, le=100)
-    message_received: typing.Optional[str] = pydantic.Field(default=None, max_length=500)
+    message_received: typing.Optional[str] = pydantic.Field(
+        default=None,
+        max_length=500,
+    )
     is_verified: bool = False
-    #model validator ekle
-    
+    # model validator ekle
+
+
 def alien_contact() -> None:
     print("Alien Contact Log Validation")
     print("========================================")
@@ -57,7 +62,7 @@ def alien_contact() -> None:
     except pydantic.ValidationError as error:
         print("Expected validation error:")
         print(error.errors()[0]["msg"])
-        
+
 
 if __name__ == "__main__":
     alien_contact()
