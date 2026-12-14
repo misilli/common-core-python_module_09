@@ -4,7 +4,7 @@ import typing
 import enum
 
 
-class Contacttype(str, enum.Enum):
+class ContactType(str, enum.Enum):
     RADIO = "radio"
     VISUAL = "visual"
     PHYSICAL = "physical"
@@ -15,7 +15,7 @@ class AlienContact(pydantic.BaseModel):
     contact_id: str = pydantic.Field(min_length=5, max_length=15)
     timestamp: datetime.datetime
     location: str = pydantic.Field(min_length=3, max_length=100)
-    contact_type: Contacttype
+    contact_type: ContactType
     signal_strength: float = pydantic.Field(ge=0.0, le=10.0)
     duration_minutes: int = pydantic.Field(ge=1, le=1440)
     witness_count: int = pydantic.Field(ge=1, le=100)
@@ -24,16 +24,24 @@ class AlienContact(pydantic.BaseModel):
         max_length=500,
     )
     is_verified: bool = False
+
     @pydantic.model_validator(mode="after")
     def Validate(self) -> "AlienContact":
         if not self.contact_id[:2] == "AC":
             raise ValueError('Contact ID must start with "AC" (Alien Contact)')
-        if self.contact_type == Contacttype and not self.is_verified:
+        if self.contact_type == ContactType.PHYSICAL and not self.is_verified:
             raise ValueError("Physical contact reports must be verified")
-        if self.contact_type == Contacttype.TELEPATHIC and self.witness_count < 3:
-            raise ValueError("Telepathic contact requires at least 3 witnesses")
+        if (
+            self.contact_type == ContactType.TELEPATHIC
+            and self.witness_count < 3
+        ):
+            raise ValueError(
+                "Telepathic contact requires at least 3 witnesses"
+            )
         if self.signal_strength > 7.0 and not self.message_received:
-            raise ValueError("Strong signals (> 7.0) should include received messages")
+            raise ValueError(
+                "Strong signals (> 7.0) should include received messages"
+            )
         return self
 
 
@@ -44,7 +52,7 @@ def alien_contact() -> None:
         contact_id="AC_2024_001",
         timestamp=datetime.datetime(2024, 1, 15, 22, 30),
         location="Area 51, Nevada",
-        contact_type=Contacttype.RADIO,
+        contact_type=ContactType.RADIO,
         signal_strength=8.5,
         duration_minutes=45,
         witness_count=5,
@@ -64,7 +72,7 @@ def alien_contact() -> None:
             contact_id="AC_BAD01",
             timestamp=datetime.datetime(2024, 1, 15, 22, 30),
             location="Unknown",
-            contact_type=Contacttype.TELEPATHIC,
+            contact_type=ContactType.TELEPATHIC,
             signal_strength=4.0,
             duration_minutes=10,
             witness_count=2,
