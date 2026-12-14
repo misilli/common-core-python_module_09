@@ -16,7 +16,7 @@ class CrewMember(pydantic.BaseModel):
     name: str = pydantic.Field(min_length=2, max_length=50)
     rank: Rank
     age: int = pydantic.Field(ge=18, le=80)
-    specialization: str= pydantic.Field(min_length=3, max_length=30)
+    specialization: str = pydantic.Field(min_length=3, max_length=30)
     years_experience: int = pydantic.Field(ge=0, le=50)
     is_active: bool = True
 
@@ -48,7 +48,10 @@ class SpaceMission(pydantic.BaseModel):
                 if crew_nember.years_experience >= 5:
                     experinced += 1
             if experinced < len(self.crew) / 2:
-                raise ValueError("Long missions need 50% experienced crew")
+                raise ValueError(
+                    "Long missions (> 365 days) "
+                    "need 50% experienced crew (5+ years)"
+                )
         for crew_nember in self.crew:
             if not crew_nember.is_active:
                 raise ValueError("All crew members must be active")

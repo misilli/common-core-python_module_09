@@ -24,7 +24,17 @@ class AlienContact(pydantic.BaseModel):
         max_length=500,
     )
     is_verified: bool = False
-    # model validator ekle
+    @pydantic.model_validator(mode="after")
+    def Validate(self) -> "AlienContact":
+        if not self.contact_id[:2] == "AC":
+            raise ValueError('Contact ID must start with "AC" (Alien Contact)')
+        if self.contact_type == Contacttype and not self.is_verified:
+            raise ValueError("Physical contact reports must be verified")
+        if self.contact_type == ContactType.TELEPATHIC and self.witness_count < 3:
+            raise ValueError("Telepathic contact requires at least 3 witnesses")
+        if self.signal_strength > 7.0 and not self.message_received:
+            raise ValueError("Strong signals (> 7.0) should include received messages")
+        return self
 
 
 def alien_contact() -> None:
